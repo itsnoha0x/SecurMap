@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "observation_id": "550e8400-e29b-41d4-a716-446655440020",
+  "scan_id": "550e8400-e29b-41d4-a716-446655440002",
+  "asset_id": "550e8400-e29b-41d4-a716-446655440010",
+  "source": {
+    "schema_version": "1.0",
+    "name": "crt_sh",
+    "source_type": "certificate_transparency",
+    "reference": "https://crt.sh"
+  },
+  "observation_type": "certificate_name",
+  "data": {
+    "crtsh_id": 1,
+    "issuer_name": "C=US, O=Let's Encrypt, CN=R11",
+    "not_before": "2026-11-10T07:00:00",
+    "not_after": "2027-02-08T07:00:00",
+    "wildcard": false
+  },
+  "observed_at": "2026-11-10T08:00:00Z",
+  "collected_at": "2026-11-26T22:00:00Z"
+}
