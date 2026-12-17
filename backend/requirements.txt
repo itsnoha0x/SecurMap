@@ -2,5 +2,4 @@ pydantic>=2.5
 httpx>=0.27
 python-dotenv>=1.0
 pytest>=8.0
-# Ajoutés par les autres membres dans leur branche (avec une version) :
-#   fastapi, uvicorn, celery, redis, neo4j  (Membres 2 et 3)
+celery[redis]>=5.4,<6
