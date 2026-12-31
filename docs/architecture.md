@@ -7,27 +7,24 @@ Pydantic** par appels Python internes (jamais par HTTP entre eux). Les tâches l
 planifiées tournent dans des workers Celery.
 
 ```
-Local CLI
-   -> orchestration.run_scan(...)
-      -> discovery
-      -> service & technology identification
-      -> network intelligence (RDAP, BGP, published provider ranges)
-      -> consolidated JSON result
-
-Future integration points: FastAPI, Celery workers, Security Analysis, Neo4j.
+React dashboard -> FastAPI -> Neo4j
+                      |
+                      +-> Redis queue -> Celery worker -> existing scan automation
+Celery Beat -> enabled Neo4j targets -> existing scheduled-scan task
 ```
 
 ## Flux d'une exécution
 
-1. La commande locale crée un `Target` autorisé et un `scan_id`.
-2. `run_scan(...)` appelle `discover(...)` pour collecter les assets et observations.
-3. Service & Technology Identification interroge Shodan InternetDB et ajoute ses
+1. L'utilisateur crée une cible autorisée depuis le dashboard ; FastAPI la stocke dans Neo4j.
+2. Le dashboard demande un scan ; FastAPI crée le `Scan` en statut `pending` et met l'identifiant de cible et de scan en file Celery.
+3. `execute_scan` recharge la cible autorisée, puis appelle l'automatisation existante.
+4. `run_scan(...)` appelle `discover(...)` pour collecter les assets et observations.
+5. Service & Technology Identification interroge Shodan InternetDB et ajoute ses
    observations rapportées aux mêmes assets.
-4. Network Intelligence enrichit les mêmes IP préalablement découvertes avec des
+6. Network Intelligence enrichit les mêmes IP préalablement découvertes avec des
    observations RDAP, BGP et de plages d'infrastructure publiées. Il ne crée aucun asset.
-5. L'orchestrateur fusionne les observations et écrit un résultat JSON consolidé.
-6. FastAPI, les workers Celery, Security Analysis et la persistance Neo4j restent des
-   extensions futures ; aucun de ces éléments n'est appelé par la commande locale.
+7. L'automatisation existante compare l'historique et calcule findings, changements et alertes ; le worker stocke ces résultats et le graphe dans Neo4j.
+8. Le dashboard lit le statut et les résultats via FastAPI.
 
 ## Principes
 
@@ -49,5 +46,5 @@ Future integration points: FastAPI, Celery workers, Security Analysis, Neo4j.
 | `enrich_assets()`, `correlate_vulnerabilities()` | Membre 2 | observations -> `list[Finding]` |
 | `compare_snapshots()` | Membre 2 | états -> `list[ChangeEvent]` |
 | `generate_alerts()` | Membre 2 | findings + events -> `list[Alert]` |
-| `upsert_assets()`, `store_*()` | Membre 3 | objets -> résultat de persistance |
+| `neo4j_store.persist_scan_result()` | Membre 3 | résultat d'orchestration -> nœuds et relations Neo4j |
 | `get_attack_graph()` | Membre 3 | filtres -> nœuds et arêtes |

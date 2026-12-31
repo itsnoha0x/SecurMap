@@ -1,0 +1,90 @@
+{
+  "data_origin": "synthetic_demo — toutes les valeurs et résultats de ce fichier sont fictifs",
+  "target": {
+    "schema_version": "1.0",
+    "target_id": "550e8400-e29b-41d4-a716-446655440101",
+    "organization_id": "550e8400-e29b-41d4-a716-446655440100",
+    "name": "DEMO SYNTHÉTIQUE — résultats fictifs",
+    "authorized_domains": ["demo.securmap.test"]
+  },
+  "scan": {
+    "schema_version": "1.0",
+    "scan_id": "550e8400-e29b-41d4-a716-446655440102",
+    "organization_id": "550e8400-e29b-41d4-a716-446655440100",
+    "scan_type": "synthetic_demo",
+    "status": "completed",
+    "sources": ["synthetic_demo"],
+    "started_at": "2026-12-17T10:00:00Z",
+    "completed_at": "2026-12-17T10:00:03Z",
+    "statistics": {"assets": 3, "observations": 2, "findings": 1, "change_events": 1, "alerts": 1, "synthetic": true}
+  },
+  "assets": [
+    {
+      "schema_version": "1.0", "asset_id": "550e8400-e29b-41d4-a716-446655440110",
+      "organization_id": "550e8400-e29b-41d4-a716-446655440100", "asset_type": "domain",
+      "value": "demo.securmap.test", "parent_asset_id": null,
+      "first_seen": "2026-12-17T10:00:00Z", "last_seen": "2026-12-17T10:00:00Z",
+      "metadata": {"data_origin": "synthetic_demo"}
+    },
+    {
+      "schema_version": "1.0", "asset_id": "550e8400-e29b-41d4-a716-446655440111",
+      "organization_id": "550e8400-e29b-41d4-a716-446655440100", "asset_type": "subdomain",
+      "value": "api.demo.securmap.test", "parent_asset_id": "550e8400-e29b-41d4-a716-446655440110",
+      "first_seen": "2026-12-17T10:00:00Z", "last_seen": "2026-12-17T10:00:00Z",
+      "metadata": {"data_origin": "synthetic_demo"}
+    },
+    {
+      "schema_version": "1.0", "asset_id": "550e8400-e29b-41d4-a716-446655440112",
+      "organization_id": "550e8400-e29b-41d4-a716-446655440100", "asset_type": "ip_address",
+      "value": "203.0.113.42", "parent_asset_id": null,
+      "first_seen": "2026-12-17T10:00:00Z", "last_seen": "2026-12-17T10:00:00Z",
+      "metadata": {"data_origin": "synthetic_demo", "note": "TEST-NET reserved example address"}
+    }
+  ],
+  "observations": [
+    {
+      "schema_version": "1.0", "observation_id": "550e8400-e29b-41d4-a716-446655440120",
+      "scan_id": "550e8400-e29b-41d4-a716-446655440102", "asset_id": "550e8400-e29b-41d4-a716-446655440111",
+      "source": {"schema_version": "1.0", "name": "synthetic_demo", "source_type": "fictional_fixture", "reference": null},
+      "observation_type": "dns_record", "data": {"resolves_to": ["203.0.113.42"], "data_origin": "synthetic_demo"},
+      "confidence": 0.8, "observed_at": "2026-12-17T09:55:00Z", "collected_at": "2026-12-17T10:00:00Z"
+    },
+    {
+      "schema_version": "1.0", "observation_id": "550e8400-e29b-41d4-a716-446655440121",
+      "scan_id": "550e8400-e29b-41d4-a716-446655440102", "asset_id": "550e8400-e29b-41d4-a716-446655440111",
+      "source": {"schema_version": "1.0", "name": "synthetic_demo", "source_type": "fictional_fixture", "reference": null},
+      "observation_type": "technology", "data": {"product": "Example Web Server", "version": "1.2-demo", "data_origin": "synthetic_demo"},
+      "confidence": 0.6, "observed_at": "2026-12-17T09:55:00Z", "collected_at": "2026-12-17T10:00:00Z"
+    }
+  ],
+  "findings": [
+    {
+      "schema_version": "1.0", "finding_id": "550e8400-e29b-41d4-a716-446655440130",
+      "scan_id": "550e8400-e29b-41d4-a716-446655440102", "asset_id": "550e8400-e29b-41d4-a716-446655440111",
+      "finding_type": "synthetic_cve_association", "title": "DEMO ONLY: illustrative vulnerability association",
+      "severity": "high", "status": "potential",
+      "vulnerability": {"schema_version": "1.0", "cve_id": "CVE-2099-12345", "cvss_score": 8.1, "affected_product": "Example Web Server", "affected_version": "1.2-demo"},
+      "source": {"schema_version": "1.0", "name": "synthetic_demo", "source_type": "fictional_fixture", "reference": null},
+      "first_detected_at": "2026-12-17T10:00:00Z", "last_detected_at": "2026-12-17T10:00:00Z"
+    }
+  ],
+  "change_events": [
+    {
+      "schema_version": "1.0", "event_id": "550e8400-e29b-41d4-a716-446655440140",
+      "scan_id": "550e8400-e29b-41d4-a716-446655440102", "asset_id": "550e8400-e29b-41d4-a716-446655440111",
+      "event_type": "asset_attribute_changed", "severity": "medium",
+      "description": "DEMO ONLY: illustrative change in an observed technology version.",
+      "previous_value": "1.1-demo", "current_value": "1.2-demo", "detected_at": "2026-12-17T10:00:01Z"
+    }
+  ],
+  "alerts": [
+    {
+      "schema_version": "1.0", "alert_id": "550e8400-e29b-41d4-a716-446655440150",
+      "asset_id": "550e8400-e29b-41d4-a716-446655440111", "finding_id": null,
+      "event_id": "550e8400-e29b-41d4-a716-446655440140",
+      "title": "DEMO ONLY: technology attribute changed",
+      "description": "Synthetic alert linked to the illustrative change event in this demo dataset.",
+      "severity": "medium", "status": "new", "created_at": "2026-12-17T10:00:02Z"
+    }
+  ]
+}

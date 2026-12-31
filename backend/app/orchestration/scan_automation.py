@@ -76,6 +76,7 @@ def run_automated_scan(
     sources: list[str] | None = None,
     *,
     output_dir: Path | str,
+    scan_id: UUID | None = None,
     scan_runner: Callable = run_scan,
     previous_scan_loader: Callable[[Target, Path | str], ScanResult | None] = find_previous_scan,
     **scan_options,
@@ -87,6 +88,8 @@ def run_automated_scan(
     except Exception as exc:
         previous = None
         previous_error = f"{type(exc).__name__}: {exc}"
+    if scan_id is not None:
+        scan_options["scan_id"] = scan_id
     result = scan_runner(target, sources, **scan_options)
     events = []
     try:

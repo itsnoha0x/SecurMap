@@ -1,37 +1,76 @@
-# Installation et lancement
+# Setup and launch
 
-## Prérequis
+## Recommended: Docker Compose
 
-Python 3.11+, Git. Node.js et Docker pour les parties frontend et Docker Compose (Membre 3).
+Requirements: Git and Docker Desktop.
 
-## Backend
+1. Copy `.env.example` to `.env` and change `NEO4J_PASSWORD` to a local password.
+2. From the repository root, start the services:
 
-```bash
-git clone https://github.com/KenzaMadili/SecurMap.git
-cd SecurMap
-python -m venv .venv
-.venv\Scripts\activate            # Windows  (Linux/Mac : source .venv/bin/activate)
-pip install -r backend/requirements.txt
-cd backend
-python -m pytest -v
+   ```powershell
+   docker compose up --build
+   ```
+
+3. Open:
+   - Dashboard: `http://localhost:5173`
+   - API docs: `http://localhost:8000/docs`
+   - Neo4j Browser: `http://localhost:7474`
+
+Stop services with `Ctrl+C`; run `docker compose down` to stop and remove containers. The Neo4j database data stays
+in its Docker volume. `docker compose down -v` deletes that database volume.
+
+The API and Celery worker use the Neo4j target store by default. `SECURMAP_TARGET_LOADER` and
+`SECURMAP_ENABLED_TARGETS_LOADER` are optional import-path overrides in `package.module:function` format.
+
+## Synthetic dashboard fixture
+
+The file `backend/fixtures/synthetic_demo.json` contains fictional, schema-validated demo records. With Docker
+Compose running, import it into Neo4j with:
+
+```powershell
+docker compose exec backend python -m app.database.demo_import
 ```
 
-## Configuration
+The importer only writes the fixture records to Neo4j. It does not perform discovery or contact any domain.
 
-Copier `.env.example` en `.env`, puis renseigner les clés disponibles. Sans `SHODAN_API_KEY`,
-la source `shodan` échoue proprement et le scan est `partial`. Ne jamais committer `.env`.
+## Local development without Docker
 
-## Workflow Git
+Requirements: Python 3.11+, Node.js, Neo4j and Redis.
 
-1. `git checkout main && git pull`
-2. `git checkout feature/<ton-module>` puis `git merge main` pour récupérer les changements communs
-3. Petits commits explicites, `git push`
-4. Pull Request vers `main` ; relecture d'un autre membre pour tout contrat commun
+```powershell
+Copy-Item .env.example .env
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r backend/requirements.txt
+```
 
-## Dépannage
+Start the API in one terminal:
 
-- `python` introuvable sous Windows : utiliser `python` (pas `python3`), ou `py`.
-- `activate` bloqué dans PowerShell : utiliser CMD, ou `Set-ExecutionPolicy -Scope Process Bypass`.
-- Imports `app.*` introuvables : lancer `pytest` depuis le dossier `backend`.
+```powershell
+cd backend
+uvicorn app.main:app --reload
+```
 
-Docker Compose, Neo4j, Celery et frontend : à documenter par le Membre 3.
+Start Redis and Celery worker/Beat in separate terminals from `backend`:
+
+```powershell
+celery -A app.tasks.celery_app:celery_app worker --loglevel=INFO
+celery -A app.tasks.celery_app:celery_app beat --loglevel=INFO
+```
+
+Start the dashboard from `frontend`:
+
+```powershell
+npm install
+npm run dev
+```
+
+The dashboard uses `http://localhost:8000/api/v1` by default. Set `VITE_API_URL` if the API is elsewhere.
+
+## Troubleshooting
+
+- A missing Neo4j password prevents the API from starting; configure `.env` first.
+- A queued scan needs both Redis and a Celery worker.
+- A target must be enabled before a manual scan can be queued.
+- A scan may return no assets or no findings; the dashboard should display that result as-is.
+- Never commit `.env` or source API keys. Use only explicitly authorized target domains.
